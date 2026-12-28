@@ -1,0 +1,42 @@
+name: SSH Account Generator
+
+on:
+  workflow_dispatch:
+    inputs:
+      username:
+        description: "Username untuk simulasi akun"
+        required: true
+        type: string
+      days:
+        description: "Masa aktif simulasi (1-90 hari)"
+        required: true
+        default: "7"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ssh-akun-generator
+  cancel-in-progress: false
+
+jobs:
+  test-and-generate:
+    name: Validate and generate demo account
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run generator tests
+        shell: bash
+        run: bash tests/test-generator.sh
+
+      - name: Generate demo account summary
+        shell: bash
+        env:
+          USERNAME: ${{ inputs.username }}
+          DAYS: ${{ inputs.days }}
+        run: bash scripts/generate-demo.sh
